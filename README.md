@@ -104,7 +104,7 @@ The site offers to add it when you connect.
 
 ## Token
 
-$RETRIQ is the community token of Retriq on Elysium. Contract address: announced on https://retriq.xyz/token at launch. It has no promised value. Paying compute credits in it is planned and not built.
+$RETRIQ is the Retriq token on Elysium. Contract address: announced on https://retriq.xyz/token at launch. It has no promised value. Paying compute credits in it is planned and not built.
 
 ## Deploy your own
 

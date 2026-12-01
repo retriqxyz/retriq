@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta({
   path: "/token",
   title: `${BRAND.symbol} | Retriq`,
-  description: `${BRAND.symbol} is the community token of Retriq on ${CHAIN.name}. Contract address, launch status and Token features (Concept).`,
+  description: `${BRAND.symbol} is the Retriq token on ${CHAIN.name}. Contract address, launch status and Token features (Concept).`,
 });
 
 export default function TokenPage() {
@@ -15,7 +15,7 @@ export default function TokenPage() {
   return (
     <>
       <PageHead kicker="Token" title={`${BRAND.symbol} on ${CHAIN.name}.`}>
-        <p>A community token. Retriq works without it: running, recording and verifying need only HYPE for gas.</p>
+        <p>A project token. Retriq works without it: running, recording and verifying need only HYPE for gas.</p>
       </PageHead>
       <div className="page-sheet">
         <div className="inner" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
