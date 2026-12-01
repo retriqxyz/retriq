@@ -160,7 +160,7 @@ body {
     text-transform: uppercase;
     white-space: nowrap;
   }
-  .brand svg {
+  .brand .mark {
     width: 24px;
     height: 24px;
     flex: none;
@@ -1704,6 +1704,9 @@ body {
     padding: 20px 20px 12px;
   }
   .rq-modal-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
     font-size: 1.5rem;
     font-weight: 400;

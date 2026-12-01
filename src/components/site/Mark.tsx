@@ -1,13 +1,16 @@
+import { MARK_SRC } from "@/config/brandAssets";
+
 /*
- * Retriq mark: a retry loop (an open ring with an arrow head) around a short receipt with a torn edge. Drawn for this
- * project; the favicon and share images use the same shapes.
+ * Retriq mark: the owner's transparent artwork (public/brand/mark.webp) drawn as a CSS mask, so it takes the
+ * surrounding text colour and stays visible on every surface (dark hero, paper pages, footer, wallet dialog).
  */
 export function Mark({ size = 24, className }: { size?: number; className?: string }) {
+  const mask = `url(${MARK_SRC}) center / contain no-repeat`;
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-      <path d="M26.5 12.2A11 11 0 1 0 27 18.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M27.8 6.6 26.9 12.6 21 11.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M11.6 10h8.8v12.2l-1.47-1.1-1.47 1.1-1.46-1.1-1.47 1.1-1.47-1.1-1.46 1.1z" fill="currentColor" />
-    </svg>
+    <span
+      aria-hidden="true"
+      className={className ? `mark ${className}` : "mark"}
+      style={{ display: "inline-block", flex: "none", width: size, height: size, backgroundColor: "currentColor", WebkitMask: mask, mask }}
+    />
   );
 }

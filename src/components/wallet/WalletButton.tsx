@@ -8,6 +8,7 @@ import { WALLETCONNECT_RDNS, useWallet, type DiscoveredWallet } from "@/componen
 import { WALLET_CATALOG, catalogIcon } from "@/config/wallets";
 import { ArrowUpRight, CheckIcon, CloseIcon, CopyIcon, LogOutIcon, PlayIcon, RefreshIcon, WalletIcon } from "@/components/site/Icons";
 import { useFocusTrap } from "@/components/site/useFocusTrap";
+import { Mark } from "@/components/site/Mark";
 
 /** Where "Open app" in the account menu goes: the run console. */
 export const APP_HOME = "/run";
@@ -96,7 +97,10 @@ function WalletDialog({ onClose }: { onClose: () => void }) {
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="wallet-title" className="rq-modal-box" data-testid="wallet-dialog" tabIndex={-1}>
         <div className="rq-modal-head">
           <div className="min-w-0">
-            <h2 id="wallet-title">Connect wallet</h2>
+            <h2 id="wallet-title">
+              <Mark size={22} />
+              Connect wallet
+            </h2>
             <p>Running a script, reading tasks and verifying receipts need no wallet. Connecting shares your address only; it is needed to open a task on {chain.name}, sign receipts as your own runner, record them, close a task or withdraw what the book owes you. Every signature and transaction opens in your wallet for you to read first. This site never holds your key.</p>
           </div>
           <button type="button" aria-label="Close" onClick={close} className="rq-iconbtn shrink-0">

@@ -2,6 +2,7 @@ import { BRAND, CHAIN, TOKEN, buyUrl, chartUrl } from "@/config/brand";
 import { PageHead } from "@/components/site/PageHead";
 import { CaBox } from "@/components/site/CaCopy";
 import { pageMeta } from "@/lib/seo";
+import { TILE_SRC } from "@/config/brandAssets";
 
 export const metadata = pageMeta({
   path: "/token",
@@ -20,8 +21,12 @@ export default function TokenPage() {
       <div className="page-sheet">
         <div className="inner" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <section className="card">
-            <h2 className="h3">Contract address</h2>
-            <p className="muted" style={{ fontSize: 14 }}>The only address this site will ever show. {TOKEN.isLive ? "" : "Not launched yet: the launchpad is TBA. Any token using the name before this page shows an address is not ours."}</p>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={TILE_SRC} alt={`${BRAND.symbol} token logo`} width={56} height={56} style={{ borderRadius: 14, flex: "none" }} data-testid="token-logo" />
+              <h2 className="h3">Contract address</h2>
+            </div>
+            <p className="muted" style={{ fontSize: 14, marginTop: 12 }}>The only address this site will ever show. {TOKEN.isLive ? "" : "Not launched yet: the launchpad is TBA. Any token using the name before this page shows an address is not ours."}</p>
             <CaBox testid="ca-token" />
             <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
               {buy ? (
