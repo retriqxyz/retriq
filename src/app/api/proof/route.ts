@@ -1,0 +1,79 @@
+import { BRAND, CHAIN, TOKEN, hasGithub } from "@/config/brand";
+import { CONTRACTS, CONTRACT_NAME, bookLive } from "@/config/contracts";
+import { allowPublic, tooMany } from "@/lib/guard";
+import { getStore } from "@/lib/server/store";
+import { bookTotals } from "@/lib/server/book";
+import { rpcBatch } from "@/lib/feeds/rpc";
+import { ok } from "@/lib/server/respond";
+import { runnerStatus } from "@/lib/server/runner";
+import { ENGINE, METER_VERSION } from "@/lib/run/meter.mjs";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+/*
+ * GET /api/proof: what anyone can check about this deployment in one request: chain id answered by the RPC, latest block,
+ * the contract address with whether code is there, task/receipt counts from its own state and logs, the hosted runner's
+ * address (or that none is configured), the metering version, the token address, the build's commit and the source.
+ * Memoised 15 s, single flight.
+ */
+let memo: { at: number; value: unknown } | null = null;
+let inflight: Promise<unknown> | null = null;
+
+async function build() {
+  let chainId: number | null = null;
+  let latest: number | null = null;
+  let code: boolean | null = null;
+  try {
+    const r = await rpcBatch<string>([
+      { method: "eth_chainId", params: [] },
+      { method: "eth_blockNumber", params: [] },
+      { method: "eth_getCode", params: [bookLive() ? CONTRACTS.book : "0x0000000000000000000000000000000000000000", "latest"] },
+    ]);
+    chainId = typeof r[0] === "string" ? Number(BigInt(r[0])) : null;
+    latest = typeof r[1] === "string" ? Number(BigInt(r[1])) : null;
+    code = bookLive() ? typeof r[2] === "string" && r[2].length > 2 : null;
+  } catch {
+    // reported as null below
+  }
+  let totals: unknown = null;
+  if (bookLive()) {
+    try {
+      totals = await bookTotals();
+    } catch {
+      totals = null;
+    }
+  }
+  return {
+    site: BRAND.url,
+    chain: { name: CHAIN.name, expectedChainId: CHAIN.id, chainIdFromRpc: chainId, latestBlock: latest, explorer: CHAIN.explorer },
+    contracts: {
+      [CONTRACT_NAME]: bookLive()
+        ? { address: CONTRACTS.book, deployBlock: CONTRACTS.block, deployTx: CONTRACTS.tx || null, hasCode: code, events: `${CHAIN.explorer}/address/${CONTRACTS.book}?tab=logs` }
+        : { address: null, status: "not deployed yet" },
+    },
+    book: totals,
+    runner: runnerStatus(),
+    metering: { version: METER_VERSION, engine: ENGINE, unit: "one QuickJS interrupt check (about 5,000 loop iterations or calls)" },
+    token: { symbol: BRAND.symbol, address: TOKEN.isLive ? BRAND.ca : null, status: TOKEN.isLive ? "live" : "TBA" },
+    source: { repository: hasGithub ? BRAND.github : null },
+    commit: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_COMMIT ?? null,
+    readAt: Date.now(),
+  };
+}
+
+export async function GET(request: Request) {
+  if (!(await allowPublic(getStore(), request, "proof", 20, 600))) return tooMany();
+  if (!memo || Date.now() - memo.at > 15_000) {
+    inflight ??= build()
+      .then((value) => {
+        memo = { at: Date.now(), value };
+        return value;
+      })
+      .finally(() => {
+        inflight = null;
+      });
+    await inflight;
+  }
+  return ok(memo!.value, 10);
+}
