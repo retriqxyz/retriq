@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { decodeEventLog, decodeFunctionResult, type Hex } from "viem";
-import { CHAIN, explorerTx, shortAddress } from "@/config/brand";
+import { CHAIN, explorerAddress, explorerTx, shortAddress } from "@/config/brand";
 import { CONTRACTS, CONTRACT_NAME, bookLive } from "@/config/contracts";
 import { useWallet } from "@/components/wallet/WalletProvider";
 import { useWalletModal } from "@/components/wallet/WalletButton";
@@ -14,7 +14,8 @@ import { EXAMPLES } from "@/lib/run/examples";
 import { METER_VERSION, STATUS_NAME, type AttemptResult, type TaskResult } from "@/lib/run/meter.mjs";
 import { RECEIPT_REASONS, OPEN_REASONS, hashText, reasonWords, toJson, walletTypedData, digestOf, type Receipt, type ReceiptFile, type ReceiptJson } from "@/lib/run/receipt";
 import { runInBrowser } from "@/lib/run/browser";
-import { encodeCheckOpen, encodeCheckReceipt, encodeOpen, encodeSubmit, hypeToWei, weiToHype, type OpenArgs } from "@/lib/run/tx";
+import { encodeCheckOpen, encodeCheckReceipt, encodeOpen, encodeSubmit, encodeTaskCount, hypeToWei, weiToHype, type OpenArgs } from "@/lib/run/tx";
+import { readOpenCheck, type LiveOpenCheck } from "@/lib/run/liveCheck";
 
 type Signed = { receipt: ReceiptJson; signature: Hex; digest: Hex; output: string };
 type RunnerInfo = { configured: true; address: Hex; minPriceWei: string; maxUnits: number } | { configured: false; reason: string } | null;
@@ -137,6 +138,32 @@ export function RunConsole({ initialExample }: { initialExample?: string }) {
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openTx?.data, runnerAddress]);
+
+  // After a run in this browser: ask the live book, without a wallet, whether it would accept these settings and how many
+  // tasks it holds. Two eth_calls and one block number; nothing is signed or sent.
+  const [liveCheck, setLiveCheck] = useState<{ open: LiveOpenCheck; tasks: bigint; block: number } | "failed" | "loading" | null>(null);
+  useEffect(() => {
+    setLiveCheck(null);
+    if (!bookLive() || !runFresh || !openArgs || !openTx || !nowSec) return;
+    setLiveCheck("loading");
+    let gone = false;
+    Promise.all([
+      rpcCall<Hex>("eth_call", [{ to: CONTRACTS.book, data: encodeCheckOpen(openArgs, openTx.value) }, "latest"]),
+      rpcCall<Hex>("eth_call", [{ to: CONTRACTS.book, data: encodeTaskCount() }, "latest"]),
+      rpcCall<Hex>("eth_blockNumber", []),
+    ])
+      .then(([check, count, block]) => {
+        if (gone) return;
+        const bits = decodeFunctionResult({ abi: BOOK_ABI, functionName: "checkOpen", data: check }) as bigint;
+        const tasks = decodeFunctionResult({ abi: BOOK_ABI, functionName: "taskCount", data: count }) as bigint;
+        setLiveCheck({ open: readOpenCheck(bits, !!runnerAddress), tasks, block: Number(BigInt(block)) });
+      })
+      .catch(() => !gone && setLiveCheck("failed"));
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runFresh?.key, runFresh?.result, runnerAddress, nowSec > 0]);
 
   async function openTask() {
     if (!openArgs || !openTx || !runnerAddress) return;
@@ -521,6 +548,31 @@ export function RunConsole({ initialExample }: { initialExample?: string }) {
             </p>
           ) : run && !runFresh ? (
             <p className="note" style={{ marginTop: 12 }}>The form changed since this run. Run again before signing receipts.</p>
+          ) : null}
+          {runFresh && liveCheck ? (
+            <div className="note" style={{ marginTop: 12 }} data-testid="live-check">
+              <strong style={{ fontWeight: 600 }}>Live contract check, no wallet needed</strong>
+              {liveCheck === "loading" ? (
+                <p style={{ margin: "6px 0 0" }}>Asking {CONTRACT_NAME} on {CHAIN.name}…</p>
+              ) : liveCheck === "failed" ? (
+                <p style={{ margin: "6px 0 0" }}>The {CHAIN.name} RPC did not answer just now. Run again to retry the check.</p>
+              ) : (
+                <>
+                  <p style={{ margin: "6px 0 0" }}>
+                    {liveCheck.open.accepted
+                      ? `${CONTRACT_NAME} answered checkOpen: it would accept these settings (budget, cap per attempt, attempts, price, deadline, script and input size)${liveCheck.open.runnerPending ? ". The runner is named when you connect a wallet or choose the hosted runner" : ""}.`
+                      : `${CONTRACT_NAME} answered checkOpen: it would refuse these settings: ${liveCheck.open.refusals.join("; ")}.`}
+                  </p>
+                  <p style={{ margin: "6px 0 0" }}>
+                    Tasks opened on the book so far: {liveCheck.tasks.toString()}. Read at block {liveCheck.block.toLocaleString("en-US")} from{" "}
+                    <a className="link mono" href={explorerAddress(CONTRACTS.book)} target="_blank" rel="noreferrer">
+                      {shortAddress(CONTRACTS.book)}
+                    </a>
+                    . This answer comes from the deployed contract; the run above happened in this browser and is not on chain until a task is opened and its receipts are recorded.
+                  </p>
+                </>
+              )}
+            </div>
           ) : null}
         </section>
 

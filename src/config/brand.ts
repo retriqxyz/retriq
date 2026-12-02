@@ -36,7 +36,7 @@ export const BRAND = {
   tagline: "One budget per task, signed receipts for every retry.",
   category: "Compute budgets and signed retry receipts for AI agent scripts",
   chainName: "Elysium",
-  description: `${NAME} gives an AI agent's script one compute budget for all of its retries. Every attempt runs in a QuickJS sandbox with a deterministic meter, ends with an EIP-712 receipt signed by the runner, and is recorded in RetriqReceiptBook on Elysium, failed attempts and their cost included. Anyone can run the published script again and check a receipt.`,
+  description: `${NAME} gives an AI agent's script one compute budget for all of its retries. Every attempt runs in a QuickJS sandbox with a deterministic meter, ends with an EIP-712 receipt signed by the runner, and can be recorded in RetriqReceiptBook on Elysium once the task is opened there, failed attempts and their cost included. Anyone can run the published script again and check a receipt.`,
   x: X_HANDLE ? `https://x.com/${X_HANDLE}` : "",
   hasX: X_HANDLE.length > 0,
   xHandle: X_HANDLE ? `@${X_HANDLE}` : "",

@@ -62,3 +62,6 @@ export function weiToHype(wei: bigint | string, digits = 8): string {
   const frac = (v % 10n ** 18n).toString().padStart(18, "0").slice(0, digits).replace(/0+$/, "");
   return frac ? `${whole}.${frac}` : whole.toString();
 }
+
+/* Wallet-free reads used by the live contract check on /run. */
+export const encodeTaskCount = () => encodeFunctionData({ abi: BOOK_ABI, functionName: "taskCount", args: [] });

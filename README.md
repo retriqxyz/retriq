@@ -1,6 +1,6 @@
 # Retriq
 
-Retriq is for developers of AI agents who want to cap what one task may cost and read the whole bill after it ran. When an agent retries a failing task, one request becomes several runs; Retriq puts all of them under one compute budget, stops the run the moment that budget is spent, and leaves a receipt signed by the runner for every attempt, the failed ones included, recorded on Elysium.
+Retriq is for developers of AI agents who want to cap what one task may cost and read the whole bill after it ran. When an agent retries a failing task, one request becomes several runs; Retriq puts all of them under one compute budget, stops the run the moment that budget is spent, and leaves a receipt signed by the runner for every attempt, the failed ones included, which can be recorded on Elysium once the task is opened there.
 
 Building AI agent runs for Elysium. One budget per task, signed receipts for every retry.
 
@@ -48,9 +48,9 @@ forge test
 
 ### What was checked for this snapshot
 
-Checked on 1 December 2026 (UTC), Node.js 25.8.2, forge 1.5.1:
+Checked on 2 December 2026 (UTC), Node.js 25.8.2, forge 1.5.1:
 
-- `npm run typecheck`: exit 0. `npm test`: 50 pass, 0 fail (metering rules and examples, EIP-712 receipts, run admission gate, relay rules, rate limits, fees, deployment verification).
+- `npm run typecheck`: exit 0. `npm test`: 57 pass, 0 fail (metering rules and examples, EIP-712 receipts, the live contract check on `/run`, run admission gate, relay rules, rate limits, fees, deployment verification).
 - `npm run build`: 26 routes.
 - `forge test`: 43 passed — 38 in `RetriqReceiptBook.t.sol` (unit and hostile cases plus 3 fuzz tests at 1,024 runs), 3 invariants (64 runs × 64 calls with hostile receipts mixed in), 1 Elysium fork test, 1 EIP-712 digest vector shared with the TypeScript code.
 - Browser end-to-end run on a local chain with chain id 99901: 11 passed, 0 failed (wallet dialog and network add, layout at 360–1440 px, self-signed and hosted-runner tasks recorded, task report with re-run matches, refund withdrawn, verifier match and tampered-receipt mismatch, task list and `/api/proof` equal to the chain); `examples/runner.mjs` signed and recorded a task; `verify-deployment` printed MATCH for the deployed book and failed for a wrong address. Deploy gas there: 2,249,651.

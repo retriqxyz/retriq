@@ -6,7 +6,7 @@ export const OG_V = "626d4b64";
 export const OG_ALT = `${BRAND.name}: ${BRAND.slogan} ${BRAND.tagline}`;
 
 export const HOME_TITLE = `${BRAND.name} | ${BRAND.slogan.replace(/\.$/, "")}`;
-export const HOME_DESCRIPTION = `Give an AI agent's script one compute budget for every retry. Each attempt runs in a metered QuickJS sandbox, ends with a signed receipt, and is recorded on ${BRAND.chainName}, failed attempts and their cost included.`;
+export const HOME_DESCRIPTION = `Give an AI agent's script one compute budget for every retry. Each attempt runs in a metered QuickJS sandbox, ends with a signed receipt, and can be recorded on ${BRAND.chainName} once the task is opened there, failed attempts and their cost included.`;
 
 /**
  * Per-route metadata in one shape: a unique title, a description written for
