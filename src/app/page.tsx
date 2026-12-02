@@ -9,7 +9,9 @@ import { LiveRunProvider } from "@/components/home/LiveRun";
 import { Stages } from "@/components/home/Stages";
 import { BlockRoll, CaseRun, HeroFacts, SlashFields, TrustFacts } from "@/components/home/HomeLive";
 import { JsonLd } from "@/components/JsonLd";
-import { appLd } from "@/lib/seo";
+import { appLd, pageMeta, HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
+
+export const metadata = pageMeta({ path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION });
 
 const STATEMENT =
   "When an agent retries a task, one request turns into several runs. Retriq puts every one of them under a single budget, stops the moment it is spent, and leaves a signed receipt for each attempt, the failed ones included.";
