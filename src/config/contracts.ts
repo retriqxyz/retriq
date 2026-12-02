@@ -5,15 +5,15 @@ import { isAddress } from "@/config/brand";
  *   book  RetriqReceiptBook (+ internal library RetriqBudgetMath, inlined): tasks with one compute budget, EIP-712 receipts
  *         signed by the task's runner, optional HYPE escrow paid per recorded attempt with the rest refunded. No owner,
  *         admin, fee or upgrade.
- * Not deployed yet: the owner deploys it from /deploy on localhost, then fills in address, block and tx here and runs
- * npm run verify-deployment. Until then every chain write says "not deployed yet" and offers a dry run.
+ * Deployed on Elysium mainnet at block 15,195,132. Check it with:
+ *   npm run verify-deployment -- --index <book> --index-tx <tx>
  */
 const DEPLOYED = {
-  book: "",
+  book: "0x7225eb7dd7e50efe6d41aedea46287ce062e1414",
   /** Block of the deployment transaction (log scans start here). */
-  block: 0,
+  block: 15195132,
   /** Creation transaction. */
-  tx: "",
+  tx: "0x7b7a3c618333ddf17cdbc3b5ea9df08ae3d525a577429e71d9d1ae547ea69f48",
 };
 
 /**

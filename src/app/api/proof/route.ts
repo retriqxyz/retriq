@@ -3,7 +3,7 @@ import { CONTRACTS, CONTRACT_NAME, bookLive } from "@/config/contracts";
 import { allowPublic, tooMany } from "@/lib/guard";
 import { getStore } from "@/lib/server/store";
 import { bookTotals } from "@/lib/server/book";
-import { rpcBatch } from "@/lib/feeds/rpc";
+import { rpc, rpcBatch } from "@/lib/feeds/rpc";
 import { ok } from "@/lib/server/respond";
 import { runnerStatus } from "@/lib/server/runner";
 import { ENGINE, METER_VERSION } from "@/lib/run/meter.mjs";
@@ -35,6 +35,15 @@ async function build() {
     code = bookLive() ? typeof r[2] === "string" && r[2].length > 2 : null;
   } catch {
     // reported as null below
+  }
+  // A busy node can drop one entry of a batch; ask for the block number once on its own before reporting null.
+  if (latest === null) {
+    try {
+      const b = await rpc<string>("eth_blockNumber", []);
+      latest = typeof b === "string" ? Number(BigInt(b)) : null;
+    } catch {
+      // stays null
+    }
   }
   let totals: unknown = null;
   if (bookLive()) {
